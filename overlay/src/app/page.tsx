@@ -30,7 +30,7 @@ export default async function HomePage() {
       {!wcOver && <div style={{ textAlign: "center", marginTop: -32 }}>
         <div className="eyebrow">The engine behind it</div>
         <p style={{ fontSize: 14, color: "var(--text-secondary)", maxWidth: 540, margin: "8px auto 0", lineHeight: 1.6 }}>
-          The same quantitative discipline that prices the World Cup runs our daily NBA &amp; MLB card — every pick timestamped before game time, tracked in public.
+          The same quantitative discipline that prices the World Cup runs our daily NBA &amp; MLB card — every pick time-logged and graded in public.
         </p>
       </div>}
 
@@ -182,12 +182,12 @@ export default async function HomePage() {
           <Step
             idx="02"
             title="You get it before the line moves"
-            body="Picks land on your dashboard and in your inbox each morning — timestamped before tip-off so you can verify every call was made early, not after the fact."
+            body="Picks land on your dashboard and in your inbox each morning — each one logged with the time it was recorded."
           />
           <Step
             idx="03"
             title="Everything is graded in public"
-            body="Win or lose, every card pick hits the public ledger. No deleting losers, no cherry-picked screenshots. The record above is the whole record."
+            body={`Win or lose, card picks go on the public record. No deleting losers, no cherry-picked screenshots.${r?.excluded?.picks ? ` We left out ${r.excluded.picks} picks from a miscalibrated model, and the record page shows how they did.` : ""}`}
           />
         </div>
       </section>
@@ -205,7 +205,7 @@ export default async function HomePage() {
           />
           <Faq
             q="How do I actually get the picks?"
-            a={(paused ? "Picks are paused right now, and new subscriptions are closed. When they run: they" : "They") + " post to your subscriber dashboard every morning and go out by email the same time — before lines move. Each pick is SHA-256 timestamped so the call is provably early."}
+            a={(paused ? "Picks are paused right now, and new subscriptions are closed. When they run: they" : "They") + " post to your subscriber dashboard every morning and go out by email the same time — before lines move. Each pick is logged with the time it was recorded."}
           />
           <Faq
             q="What's the edge, in plain terms?"
@@ -280,7 +280,7 @@ export default async function HomePage() {
           Founding price ends when the seat counter hits zero. After that it's $29/mo.
         </p>
         <p style={{ color: "var(--text-muted)", maxWidth: 520, margin: "0 auto 28px", fontSize: 13, lineHeight: 1.6 }}>
-          Every pick we&apos;ve ever posted — wins and losses — is on the public ledger before you pay a cent. Cancel in one click, anytime.
+          See the record, wins and losses, before you pay a cent. Cancel in one click, anytime.
         </p>
         <a href={PAYMENT_LINK} className="btn-primary" style={{ fontSize: 14, padding: "16px 32px" }} target="_blank" rel="noopener noreferrer">
           SUBSCRIBE — $19/MO

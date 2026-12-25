@@ -100,7 +100,7 @@ export default async function PassPage() {
               <Feature>Daily NBA, MLB &amp; NHL picks</Feature>
               <Feature>Every market: spreads, totals, props</Feature>
               <Feature>Full public ledger + edge scores</Feature>
-              <Feature dim>Timestamped before every game</Feature>
+              <Feature dim>Every pick time-logged</Feature>
             </div>
           </div>
         </div>

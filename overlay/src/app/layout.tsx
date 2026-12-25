@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     template: "%s | Overlay",
   },
   description:
-    "Three-model ensemble (XGBoost + LightGBM + CatBoost) finds positive EV in NBA, MLB, and NHL lines. Public ledger, SHA-256 timestamped picks, free tools.",
+    "Three-model ensemble (XGBoost + LightGBM + CatBoost) finds positive EV in NBA, MLB, and NHL lines. Public record, time-logged picks, free tools.",
   keywords: [
     "sports betting model",
     "MLB totals model",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     siteName: "Overlay",
     title: "Overlay — ML Sports Betting Edge Detection",
     description:
-      "A three-model ensemble (XGBoost + LightGBM + CatBoost) finds positive EV in NBA & MLB lines. Every pick SHA-256 timestamped before tip-off and tracked in a public ledger. No touts, no parlays, no hype.",
+      "A three-model ensemble (XGBoost + LightGBM + CatBoost) finds positive EV in NBA & MLB lines. Every pick is time-logged and graded in a public record. No touts, no parlays, no hype.",
     url: BASE_URL,
   },
   twitter: {
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     creator: "@ChefTonyAIBets",
     title: "Overlay — ML Sports Betting Edge Detection",
     description:
-      "Three models have to agree before a pick posts. Every result timestamped and tracked in public. NBA & MLB, plus a World Cup 2026 model.",
+      "Three models have to agree before a pick posts. Every pick is time-logged and graded in public. NBA & MLB, plus a World Cup 2026 model.",
   },
   robots: {
     index: true,

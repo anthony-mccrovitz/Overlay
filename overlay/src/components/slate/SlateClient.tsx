@@ -553,7 +553,7 @@ export function SlateClient({ isPro, paused }: { isPro: boolean; paused: boolean
         {!paused && <>Data refreshes every 2 minutes. Model runs at 9am ET daily.<br /></>}
         Edge = model probability minus market implied probability (best available line).
         <br />
-        All picks logged before first pitch with SHA-256 timestamp. Public ledger at{" "}
+        Each card pick is logged with the time it was recorded. Public record at{" "}
         <a href="/record" style={{ color: "var(--accent)" }}>
           /record
         </a>
