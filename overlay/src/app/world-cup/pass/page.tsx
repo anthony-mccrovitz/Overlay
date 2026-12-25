@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getMeta } from "@/lib/wcData";
-import { daysToKickoff } from "@/lib/wc";
+import { daysToKickoff, worldCupOver } from "@/lib/wc";
 import { IconTrophy, IconBall } from "@/components/wc/Icons";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ function Feature({ children, dim }: { children: React.ReactNode; dim?: boolean }
 }
 
 export default async function PassPage() {
+  if (worldCupOver()) redirect("/world-cup");
   const meta = await getMeta();
   const days = daysToKickoff();
 

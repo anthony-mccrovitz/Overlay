@@ -185,6 +185,8 @@ export function timeAgo(iso: string | null | undefined): string {
 }
 
 export const KICKOFF = new Date("2026-06-11T18:00:00Z");
+const FINAL_DAY = "2026-07-19";
+export const worldCupOver = () => new Date().toISOString().slice(0, 10) > FINAL_DAY;
 export function daysToKickoff(): number {
   return Math.max(0, Math.ceil((KICKOFF.getTime() - Date.now()) / 86400000));
 }

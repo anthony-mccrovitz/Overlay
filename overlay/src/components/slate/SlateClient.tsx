@@ -322,7 +322,7 @@ function RowCard({ row, isPro }: { row: SlateRow; isPro: boolean }) {
 }
 
 // ── Main Client Component ──────────────────────────────────────────────────
-export function SlateClient({ isPro }: { isPro: boolean }) {
+export function SlateClient({ isPro, paused }: { isPro: boolean; paused: boolean }) {
   const [data, setData] = useState<SlateResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [sport, setSport] = useState("all");
@@ -369,7 +369,7 @@ export function SlateClient({ isPro }: { isPro: boolean }) {
             letterSpacing: "-0.015em",
           }}
         >
-          Every game the model evaluated today
+          {paused ? "The model isn't running right now" : "Every game the model evaluated today"}
         </h1>
         <p style={{ fontSize: 14, color: "var(--text-secondary)", margin: "8px 0 0", maxWidth: 600 }}>
           Positive EV = model probability exceeds market implied probability.{" "}
@@ -477,7 +477,7 @@ export function SlateClient({ isPro }: { isPro: boolean }) {
       </div>
 
       {/* Pro upgrade CTA */}
-      {!isPro && (
+      {!isPro && !paused && (
         <div
           style={{
             background: "var(--surface)",
@@ -521,7 +521,9 @@ export function SlateClient({ isPro }: { isPro: boolean }) {
           No games found.
           <br />
           <span style={{ fontSize: 12 }}>
-            Model runs at 9am ET. Check back after picks are generated.
+            {paused
+              ? "This page fills in with every game the model prices once daily runs resume."
+              : "Model runs at 9am ET. Check back after picks are generated."}
           </span>
         </div>
       ) : (
@@ -548,8 +550,7 @@ export function SlateClient({ isPro }: { isPro: boolean }) {
           lineHeight: 1.8,
         }}
       >
-        Data refreshes every 2 minutes. Model runs at 9am ET daily.
-        <br />
+        {!paused && <>Data refreshes every 2 minutes. Model runs at 9am ET daily.<br /></>}
         Edge = model probability minus market implied probability (best available line).
         <br />
         All picks logged before first pitch with SHA-256 timestamp. Public ledger at{" "}

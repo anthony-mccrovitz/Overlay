@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { worldCupOver } from "@/lib/wc";
 
-export function Header() {
+export function Header({ paused }: { paused: boolean }) {
+  const wcOver = worldCupOver();
   return (
     <header
       style={{
@@ -55,13 +57,13 @@ export function Header() {
 
         {/* Desktop nav */}
         <nav className="nav-desktop" style={{ display: "flex", gap: 28, alignItems: "center" }}>
-          <Link href="/world-cup" style={{ ...navLink, color: "var(--accent-hi)", fontWeight: 700 }}>World Cup</Link>
+          <Link href="/world-cup" style={wcOver ? navLink : { ...navLink, color: "var(--accent-hi)", fontWeight: 700 }}>World Cup</Link>
           <Link href="/picks" style={navLink}>Picks</Link>
           <Link href="/slate" style={navLink}>Slate</Link>
           <Link href="/models" style={navLink}>Models</Link>
           <Link href="/tools" style={navLink}>Tools</Link>
           <Link href="/record" style={navLink}>Record</Link>
-          <a
+          {!paused && <a
             href={process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK || "#pricing"}
             className="btn-ghost"
             style={{ padding: "8px 16px", fontSize: 12 }}
@@ -69,7 +71,7 @@ export function Header() {
             rel="noopener noreferrer"
           >
             Subscribe — $19/mo
-          </a>
+          </a>}
         </nav>
 
         {/* Mobile nav — compact horizontal scrollable strip */}
@@ -86,13 +88,13 @@ export function Header() {
             scrollbarWidth: "none",
           }}
         >
-          <Link href="/world-cup" style={{ ...navLinkMobile, color: "var(--accent-hi)" }}>World Cup</Link>
+          <Link href="/world-cup" style={wcOver ? navLinkMobile : { ...navLinkMobile, color: "var(--accent-hi)" }}>World Cup</Link>
           <Link href="/picks" style={navLinkMobile}>Picks</Link>
           <Link href="/slate" style={navLinkMobile}>Slate</Link>
           <Link href="/models" style={navLinkMobile}>Models</Link>
           <Link href="/tools" style={navLinkMobile}>Tools</Link>
           <Link href="/record" style={navLinkMobile}>Record</Link>
-          <a
+          {!paused && <a
             href={process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK || "#pricing"}
             className="btn-primary"
             style={{ padding: "6px 12px", fontSize: 11, flexShrink: 0 }}
@@ -100,7 +102,7 @@ export function Header() {
             rel="noopener noreferrer"
           >
             $19/mo
-          </a>
+          </a>}
         </nav>
       </div>
     </header>

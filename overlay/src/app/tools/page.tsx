@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { readFeed } from "@/lib/feed";
+import { picksPaused } from "@/lib/status";
 import { getSession, isAllowlisted } from "@/lib/session";
 import { SubscribeButton } from "@/components/SubscribeButton";
 import { ToolsClient } from "@/components/tools/ToolsClient";
@@ -15,7 +17,8 @@ const card: React.CSSProperties = {
   height: "100%",
 };
 
-export default function ToolsPage() {
+export default async function ToolsPage() {
+  const paused = picksPaused(await readFeed());
   let isPro = false;
   try {
     const session = getSession();
@@ -43,8 +46,8 @@ export default function ToolsPage() {
       href: "/slate",
       icon: "🔍",
       title: "Full Model Slate",
-      desc: "Every game the model evaluated today — MLB, NBA, NHL. Edge %, direction, odds, and book. Positive EV highlighted.",
-      cta: "View today's slate →",
+      desc: "Every game the model evaluates — MLB, NBA, NHL. Edge %, direction, odds, and book. Positive EV highlighted.",
+      cta: paused ? "Paused for now →" : "View today's slate →",
     },
   ];
 
@@ -138,11 +141,12 @@ export default function ToolsPage() {
                 EV calculator, Kelly sizing, CLV tracker, parlay builder
               </div>
               <div style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: 400 }}>
-                Subscribe to unlock the full workbench. $19/mo — cancel anytime.
-                Founding price locked for life.
+                {paused
+                  ? "The full workbench is for subscribers."
+                  : "Subscribe to unlock the full workbench. $19/mo — cancel anytime. Founding price locked for life."}
               </div>
             </div>
-            <SubscribeButton />
+            <SubscribeButton paused={paused} />
           </div>
         )}
       </div>

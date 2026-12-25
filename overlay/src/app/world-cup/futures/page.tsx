@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getFutures } from "@/lib/wcData";
-import { pct, WCFuturesRow } from "@/lib/wc";
+import { pct, WCFuturesRow, worldCupOver } from "@/lib/wc";
 import { Flag } from "@/components/wc/Flag";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +29,7 @@ function Disagree({ title, rows, tone }: { title: string; rows: WCFuturesRow[]; 
 }
 
 export default async function FuturesPage() {
+  if (worldCupOver()) redirect("/world-cup"); // no title odds once there is a champion
   const f = await getFutures();
   return (
     <div style={{ maxWidth: 760, margin: "0 auto", padding: "32px 16px 100px" }}>

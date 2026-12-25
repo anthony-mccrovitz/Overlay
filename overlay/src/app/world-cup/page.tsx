@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import Board from "@/components/wc/Board";
 import { getFixtures, getFutures, getMeta } from "@/lib/wcData";
-import { pct, daysToKickoff, timeAgo } from "@/lib/wc";
+import { pct, daysToKickoff, timeAgo, worldCupOver } from "@/lib/wc";
 
 export const dynamic = "force-dynamic";
 
@@ -20,22 +20,23 @@ const navBtn: React.CSSProperties = {
 export default async function WorldCupPage() {
   const [fixtures, futures, meta] = await Promise.all([getFixtures(), getFutures(), getMeta()]);
   const days = daysToKickoff();
+  const over = worldCupOver();
 
   return (
     <div style={{ maxWidth: 820, margin: "0 auto", padding: "32px 16px 100px" }}>
       {/* hero */}
       <div style={{ textAlign: "center", marginBottom: 36 }}>
         <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.16em", color: "var(--green-hi)", marginBottom: 14 }}>
-          {days > 0 ? `${days} DAYS TO KICKOFF` : "● LIVE — TOURNAMENT IN PROGRESS"}
+          {over ? "ARCHIVE" : days > 0 ? `${days} DAYS TO KICKOFF` : "● LIVE — TOURNAMENT IN PROGRESS"}
         </div>
         <h1 style={{ fontSize: "clamp(30px,6vw,46px)", fontWeight: 900, lineHeight: 1.05, letterSpacing: "-0.03em", marginBottom: 14, color: "var(--text-bright)" }}>
           World Cup 2026<br />
           <span style={{ color: "var(--accent)" }}>every match, modeled.</span>
         </h1>
         <p style={{ fontSize: 15, color: "var(--text-secondary)", lineHeight: 1.6, maxWidth: 470, margin: "0 auto" }}>
-          Calibrated Elo + Poisson projections on all 72 group games — altitude, host edge, and anytime scorers baked in. Shown honestly next to the market.
+          Calibrated Elo + Poisson projections on all 72 group games — altitude, host edge, and anytime scorers baked in.{!over && " Shown honestly next to the market."}
         </p>
-        {meta?.generated && (
+        {!over && meta?.generated && (
           <div style={{ display: "inline-flex", alignItems: "center", gap: 7, marginTop: 14, padding: "5px 11px", borderRadius: 999, background: "var(--bg-panel)", border: "1px solid var(--border)" }}>
             <span style={{ width: 6, height: 6, borderRadius: 999, background: "var(--green-hi)", boxShadow: "0 0 6px var(--green-hi)" }} />
             <span style={{ fontSize: 11, color: "var(--text-secondary)" }}>
@@ -45,8 +46,8 @@ export default async function WorldCupPage() {
           </div>
         )}
         <div style={{ display: "flex", gap: 10, justifyContent: "center", marginTop: 20, flexWrap: "wrap" }}>
-          <Link href="/world-cup/pass" style={{ ...navBtn, background: "var(--accent)", color: "#04130C", border: "1px solid var(--accent)" }}>Get the Pass — $9</Link>
-          <Link href="/world-cup/futures" style={navBtn}>Championship odds →</Link>
+          {!over && <Link href="/world-cup/pass" style={{ ...navBtn, background: "var(--accent)", color: "#04130C", border: "1px solid var(--accent)" }}>Get the Pass — $9</Link>}
+          {!over && <Link href="/world-cup/futures" style={navBtn}>Championship odds →</Link>}
           <Link href="/world-cup/scorers" style={navBtn}>Golden Boot →</Link>
           <Link href="/world-cup/groups" style={navBtn}>Group standings →</Link>
           <Link href="/world-cup/accuracy" style={navBtn}>Track record →</Link>
@@ -55,7 +56,7 @@ export default async function WorldCupPage() {
       </div>
 
       {/* futures strip */}
-      {futures && (
+      {!over && futures && (
         <div style={{ background: "var(--bg-panel)", border: "1px solid var(--border)", borderRadius: 16, padding: "16px 18px", marginBottom: 28 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
             <span style={{ fontWeight: 700, fontSize: 13, color: "var(--text-bright)" }}>Title favorites</span>

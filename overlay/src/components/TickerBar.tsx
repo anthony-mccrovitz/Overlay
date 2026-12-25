@@ -1,10 +1,10 @@
 import type { TickerItem } from "@/lib/feed";
 
-export function TickerBar({ items }: { items: TickerItem[] }) {
+export function TickerBar({ items, paused }: { items: TickerItem[]; paused: boolean }) {
   if (!items || items.length === 0) return null;
   const doubled = [...items, ...items];
   return (
-    <div className="ticker">
+    <div className="ticker" data-label={paused ? "PAST" : "LIVE"}>
       <div className="ticker-track mono">
         {doubled.map((it, i) => {
           const win = it.result === "W";

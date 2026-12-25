@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession, isAllowlisted } from "@/lib/session";
 import { readFeed, type ModelRow } from "@/lib/feed";
 import { SubscribeButton } from "@/components/SubscribeButton";
+import { picksPaused } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,7 @@ export default async function ModelsPage() {
         <p style={{ color: "var(--text-secondary)", marginBottom: 20 }}>
           The live model book is for founding members only. Subscribe to unlock.
         </p>
-        <SubscribeButton />
+        <SubscribeButton paused={picksPaused(await readFeed())} />
       </div>
     );
   }
