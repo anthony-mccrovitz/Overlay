@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { readFeed } from "@/lib/feed";
+import { lastPickDate, longDate, picksPaused } from "@/lib/status";
+import { worldCupOver } from "@/lib/wc";
 import { ActivePickCard } from "@/components/ActivePickCard";
 import { EquityCurve } from "@/components/EquityCurve";
 import { RecentPicksTable } from "@/components/RecentPicksTable";
@@ -13,6 +15,9 @@ const PAYMENT_LINK = process.env.NEXT_PUBLIC_STRIPE_PAYMENT_LINK || "#pricing";
 export default async function HomePage() {
   const feed = await readFeed();
   const r = feed?.record;
+  const paused = picksPaused(feed);
+  const lastPick = lastPickDate(feed);
+  const wcOver = worldCupOver();
   const seatsLeft = feed ? feed.seats.total - feed.seats.taken : 22;
   const seatsTotal = feed?.seats.total ?? 25;
 
@@ -22,12 +27,12 @@ export default async function HomePage() {
       <WorldCupHero />
 
       {/* framing divider */}
-      <div style={{ textAlign: "center", marginTop: -32 }}>
+      {!wcOver && <div style={{ textAlign: "center", marginTop: -32 }}>
         <div className="eyebrow">The engine behind it</div>
         <p style={{ fontSize: 14, color: "var(--text-secondary)", maxWidth: 540, margin: "8px auto 0", lineHeight: 1.6 }}>
-          The same quantitative discipline that prices the World Cup runs our daily NBA &amp; MLB card — every pick timestamped before game time, tracked in public.
+          The same quantitative discipline that prices the World Cup runs our daily NBA &amp; MLB card — every pick time-logged and graded in public.
         </p>
-      </div>
+      </div>}
 
       {/* HERO */}
       <section className="hero-grid">
@@ -50,7 +55,7 @@ export default async function HomePage() {
             }}
           >
             <span style={{ width: 6, height: 6, borderRadius: 999, background: "var(--accent-hi)" }} />
-            FOUNDING ACCESS · {seatsLeft} OF {seatsTotal} SEATS LEFT
+            {paused ? "DAILY PICKS PAUSED" : `FOUNDING ACCESS · ${seatsLeft} OF ${seatsTotal} SEATS LEFT`}
           </div>
           <h1
             style={{
@@ -68,7 +73,7 @@ export default async function HomePage() {
             <span style={{ color: "var(--accent)" }}>1%</span> of bettors.
           </h1>
           <p style={{ fontSize: 15, color: "var(--text-secondary)", maxWidth: 480, lineHeight: 1.6, marginBottom: 32 }}>
-            Daily NBA &amp; MLB picks from a three-model ensemble (XGBoost · LightGBM · CatBoost).
+            {paused ? <>NBA &amp; MLB picks</> : <>Daily NBA &amp; MLB picks</>} from a three-model ensemble (XGBoost · LightGBM · CatBoost).
             Every result tracked in public. No touts, no parlays, no hype.
           </p>
 
@@ -92,15 +97,18 @@ export default async function HomePage() {
             </div>
           )}
           <div style={{ display: "flex", gap: 10 }}>
-            <a href={PAYMENT_LINK} className="btn-primary" target="_blank" rel="noopener noreferrer">Get today&apos;s picks — $19/mo</a>
-            <Link href="/record" className="btn-ghost">See the full ledger</Link>
+            {!paused && <a href={PAYMENT_LINK} className="btn-primary" target="_blank" rel="noopener noreferrer">Get today&apos;s picks — $19/mo</a>}
+            <Link href="/record" className={paused ? "btn-primary" : "btn-ghost"}>See the record</Link>
+            {paused && <Link href="/tools" className="btn-ghost">Try the free tools</Link>}
           </div>
         </div>
         {feed?.featured?.pick ? (
           <ActivePickCard pick={feed.featured.pick} sport={feed.featured.sport ?? "NBA"} />
         ) : (
           <div className="panel" style={{ padding: 32, textAlign: "center", color: "var(--text-muted)" }}>
-            Today&apos;s slate locks shortly.
+            {paused
+              ? `No picks right now.${lastPick ? ` The last one was posted for ${longDate(lastPick)}.` : ""}`
+              : "Today's slate locks shortly."}
           </div>
         )}
       </section>
@@ -174,12 +182,12 @@ export default async function HomePage() {
           <Step
             idx="02"
             title="You get it before the line moves"
-            body="Picks land on your dashboard and in your inbox each morning — timestamped before tip-off so you can verify every call was made early, not after the fact."
+            body="Picks land on your dashboard and in your inbox each morning — each one logged with the time it was recorded."
           />
           <Step
             idx="03"
             title="Everything is graded in public"
-            body="Win or lose, every card pick hits the public ledger. No deleting losers, no cherry-picked screenshots. The record above is the whole record."
+            body={`Win or lose, card picks go on the public record. No deleting losers, no cherry-picked screenshots.${r?.excluded?.picks ? ` We left out ${r.excluded.picks} picks from a miscalibrated model, and the record page shows how they did.` : ""}`}
           />
         </div>
       </section>
@@ -197,7 +205,7 @@ export default async function HomePage() {
           />
           <Faq
             q="How do I actually get the picks?"
-            a="They post to your subscriber dashboard every morning and go out by email the same time — before lines move. Each pick is SHA-256 timestamped so the call is provably early."
+            a={(paused ? "Picks are paused right now, and new subscriptions are closed. When they run: they" : "They") + " post to your subscriber dashboard every morning and go out by email the same time — before lines move. Each pick is logged with the time it was recorded."}
           />
           <Faq
             q="What's the edge, in plain terms?"
@@ -205,7 +213,7 @@ export default async function HomePage() {
           />
           <Faq
             q="Which sports are covered?"
-            a="NBA and MLB daily during their seasons, plus a calibrated World Cup 2026 model running now. NHL and others rotate in seasonally. Your subscription covers everything on the card."
+            a={`${paused ? "None while picks are paused. When running, NBA and MLB" : "NBA and MLB"} daily during their seasons${wcOver ? "" : ", plus a calibrated World Cup 2026 model running now"}. NHL and others rotate in seasonally. Your subscription covers everything on the card.`}
           />
           <Faq
             q="Can I cancel?"
@@ -218,6 +226,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Nothing to sell or send while picks are paused */}
+      {!paused && <>
       {/* FREE LIST CAPTURE — catch the not-ready-to-pay visitor before they bounce */}
       <section style={{ textAlign: "center", padding: "44px 24px", borderTop: "1px solid var(--border)" }}>
         <div className="eyebrow">Not ready to subscribe?</div>
@@ -270,7 +280,7 @@ export default async function HomePage() {
           Founding price ends when the seat counter hits zero. After that it's $29/mo.
         </p>
         <p style={{ color: "var(--text-muted)", maxWidth: 520, margin: "0 auto 28px", fontSize: 13, lineHeight: 1.6 }}>
-          Every pick we&apos;ve ever posted — wins and losses — is on the public ledger before you pay a cent. Cancel in one click, anytime.
+          See the record, wins and losses, before you pay a cent. Cancel in one click, anytime.
         </p>
         <a href={PAYMENT_LINK} className="btn-primary" style={{ fontSize: 14, padding: "16px 32px" }} target="_blank" rel="noopener noreferrer">
           SUBSCRIBE — $19/MO
@@ -279,6 +289,7 @@ export default async function HomePage() {
           CANCEL ANYTIME · DELIVERED DAILY VIA WEB &amp; EMAIL
         </div>
       </section>
+      </>}
     </div>
   );
 }

@@ -1,9 +1,11 @@
 import { getSession, isAllowlisted } from "@/lib/session";
+import { readFeed } from "@/lib/feed";
+import { picksPaused } from "@/lib/status";
 import { SlateClient } from "@/components/slate/SlateClient";
 
 export const dynamic = "force-dynamic";
 
-export default function SlatePage() {
+export default async function SlatePage() {
   // Determine Pro status server-side (no auth wall — anyone can view, just Pro unlocks ML probs)
   let isPro = false;
   try {
@@ -13,5 +15,5 @@ export default function SlatePage() {
     isPro = false;
   }
 
-  return <SlateClient isPro={isPro} />;
+  return <SlateClient isPro={isPro} paused={picksPaused(await readFeed())} />;
 }

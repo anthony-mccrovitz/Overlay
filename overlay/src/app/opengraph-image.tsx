@@ -89,7 +89,7 @@ export default function OpengraphImage() {
             }}
           >
             A three-model ensemble finds positive EV in NBA &amp; MLB lines.
-            Every pick timestamped before tip-off, tracked in public.
+            Every pick time-logged and graded in public.
           </div>
         </div>
 

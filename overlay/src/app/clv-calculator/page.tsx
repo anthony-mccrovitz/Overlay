@@ -725,10 +725,10 @@ export default function CLVCalculatorPage() {
       >
         <div>
           <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text-bright)" }}>
-            See the model's CLV track record
+            See the model's track record
           </div>
           <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 3 }}>
-            Every pick SHA-256 timestamped before first pitch. Full CLV ledger on the record page.
+            Units, ROI and win rate, with the losses left in.
           </div>
         </div>
         <a href="/record" className="btn-primary" style={{ padding: "8px 18px", fontSize: 13, flexShrink: 0 }}>

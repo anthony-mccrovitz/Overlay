@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { getFixtures, getFutures, getMeta } from "@/lib/wcData";
-import { pct, code, daysToKickoff } from "@/lib/wc";
+import { pct, code, daysToKickoff, worldCupOver } from "@/lib/wc";
 import { Flag } from "@/components/wc/Flag";
 import { IconAltitude } from "@/components/wc/Icons";
 
 /**
  * World Cup 2026 campaign takeover for the Overlay homepage. Renders nothing
- * if the WC data hasn't been generated, so the homepage degrades gracefully.
+ * once the tournament is over or if the WC data hasn't been generated, so the homepage degrades gracefully.
  * Same brand, same record — the World Cup is the spearhead, not a separate site.
  */
 export async function WorldCupHero() {
+  if (worldCupOver()) return null;
   const [futures, fixtures, meta] = await Promise.all([getFutures(), getFixtures(), getMeta()]);
   if (!futures || !fixtures || fixtures.length === 0) return null;
 

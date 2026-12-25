@@ -57,7 +57,7 @@ body {
   box-shadow: 0 1px 0 rgba(18,197,138,0.15);
 }
 .ticker::before {
-  content: "LIVE";
+  content: attr(data-label);
   position: absolute;
   left: 0; top: 0; bottom: 0;
   display: flex; align-items: center;

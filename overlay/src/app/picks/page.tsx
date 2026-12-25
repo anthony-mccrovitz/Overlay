@@ -3,6 +3,7 @@ import { getSession, isAllowlisted } from "@/lib/session";
 import { readFeed } from "@/lib/feed";
 import { PickCard } from "@/components/PickCard";
 import { SubscribeButton } from "@/components/SubscribeButton";
+import { picksPaused } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function PicksPage() {
           {session.email} isn&apos;t on the subscriber list. Subscribe below — once your payment
           is confirmed, your access unlocks within an hour.
         </p>
-        <SubscribeButton />
+        <SubscribeButton paused={picksPaused(await readFeed())} />
       </div>
     );
   }
@@ -45,7 +46,7 @@ export default async function PicksPage() {
             {fmtDate(feed.date)}
           </h1>
           <div className="mono" style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6, letterSpacing: "0.06em" }}>
-            {total} PICK{total === 1 ? "" : "S"} · LIVE · LOGGED AT POST
+            {total} PICK{total === 1 ? "" : "S"} · LOGGED AT POST
           </div>
         </div>
         <div className="label-muted" style={{ alignSelf: "center" }}>signed in: {session.email}</div>
@@ -56,7 +57,9 @@ export default async function PicksPage() {
       ))}
       {total === 0 && (
         <div className="panel" style={{ padding: 32, textAlign: "center", color: "var(--text-muted)" }}>
-          No card picks posted yet for today. Check back after the morning slate locks.
+          {picksPaused(feed)
+            ? "Daily picks are paused. Nothing is posted for today."
+            : "No card picks posted yet for today. Check back after the morning slate locks."}
         </div>
       )}
     </div>

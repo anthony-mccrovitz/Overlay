@@ -27,8 +27,13 @@ export default async function RecordPage() {
             The public record
           </h1>
           <p style={{ fontSize: 14, color: "var(--text-secondary)", marginTop: 10, maxWidth: 620 }}>
-            Every card pick is logged the moment it&apos;s posted and graded the moment it settles.
-            No edits, no removals. The losses stay in.
+            Every card pick is logged with the time it was recorded and graded after the game. The losses stay in.
+            {!!r.excluded?.picks && (
+              <>
+                {" "}Not counted here: {r.excluded.picks} picks from a model we found was miscalibrated. They went{" "}
+                {r.excluded.wins}–{r.excluded.losses} ({r.excluded.units >= 0 ? "+" : ""}{r.excluded.units.toFixed(1)}U).
+              </>
+            )}
           </p>
         </div>
         <div className="label-muted" style={{ alignSelf: "center" }}>

@@ -92,3 +92,23 @@ class TestPublishedStatsMatchTheLedger:
         assert summary.get("losses") == losses, (
             f"published losses {summary.get('losses')} != ledger {losses}"
         )
+
+
+def test_average_odds_goes_through_implied_probability():
+    """Averaging American odds directly put a meaningless "-30" on the site."""
+    from scripts.build_customer_feed import average_odds
+
+    assert average_odds([{"odds": 100}, {"odds": -100}]) == "+100"
+    assert average_odds([]) is None
+
+
+def test_excluded_card_picks_are_disclosed():
+    from scripts.build_customer_feed import excluded_summary
+
+    picks = [
+        {"tainted": "x", "card_pick": True, "result": "win", "profit": 1.5},
+        {"tainted": "x", "card_pick": True, "result": "loss", "profit": -1.0},
+        {"tainted": "x", "card_pick": False, "result": "win", "profit": 1.0},
+        {"tainted": None, "card_pick": True, "result": "win", "profit": 1.0},
+    ]
+    assert excluded_summary(picks) == {"picks": 2, "wins": 1, "losses": 1, "units": 0.5}

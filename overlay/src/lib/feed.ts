@@ -64,6 +64,8 @@ export type CustomerFeed = {
     settled: number;
     avg_odds: string | null;
     total_card: number;
+    /** Card picks left out because the model behind them was broken. */
+    excluded?: { picks: number; wins: number; losses: number; units: number };
   };
   picks: Record<string, CustomerPick[]>;
   featured: { pick: CustomerPick; sport: string } | null;

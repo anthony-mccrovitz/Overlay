@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getAccuracy, getMeta, getFixtures } from "@/lib/wcData";
-import { eloLadder, eloExpected, timeAgo } from "@/lib/wc";
+import { eloLadder, eloExpected, timeAgo, worldCupOver } from "@/lib/wc";
 import { Flag } from "@/components/wc/Flag";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +52,7 @@ export default async function ModelPage() {
   // Concrete intuition: a 100-point edge ≈ this win expectancy (two-outcome Elo).
   const edge100 = Math.round(eloExpected(100) * 100);
   const refreshed = timeAgo(meta?.generated);
+  const over = worldCupOver();
 
   return (
     <div style={{ maxWidth: 720, margin: "0 auto", padding: "32px 16px 100px" }}>
@@ -96,7 +97,7 @@ export default async function ModelPage() {
         <p style={{ fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.6, margin: "0 0 16px" }}>
           On this site the scale runs from about <strong className="mono" style={{ color: "var(--text-bright)" }}>{eloFloor}</strong> for
           the weakest qualifier up to <strong className="mono" style={{ color: "var(--text-bright)" }}>{eloTop}</strong> for the favorites.
-          These aren&apos;t illustrations — they&apos;re the exact ratings driving every projection right now:
+          These aren&apos;t illustrations — they&apos;re the exact ratings behind the projections:
         </p>
         <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
           {topElo.map((t, i) => {
@@ -160,21 +161,23 @@ export default async function ModelPage() {
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <span style={{ width: 7, height: 7, borderRadius: 999, background: "var(--green-hi)", boxShadow: "0 0 8px var(--green-hi)" }} />
           <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", color: "var(--green-hi)", textTransform: "uppercase" }}>
-            Real data, refreshed live
+            {over ? "Real data, archived" : "Real data, refreshed live"}
           </span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
           <Prov label="Match results">
             Every competitive international, going back decades — the public results history the Elo ratings are built and continuously updated from.
           </Prov>
-          <Prov label="Live sportsbook lines">
-            Real moneyline and futures prices pulled from the market via the Odds API. All <strong style={{ color: "var(--text-bright)" }}>{meta?.n_priced ?? 72}/72</strong> group games are priced against live odds, de-vigged before we compare.
+          <Prov label={over ? "Sportsbook lines" : "Live sportsbook lines"}>
+            {over
+              ? "Real moneyline and futures prices were pulled from the market via the Odds API during the tournament and de-vigged before comparing. They are no longer available here."
+              : <>Real moneyline and futures prices pulled from the market via the Odds API. All <strong style={{ color: "var(--text-bright)" }}>{meta?.n_priced ?? 72}/72</strong> group games are priced against live odds, de-vigged before we compare.</>}
           </Prov>
           <Prov label="Scoring history">
             <strong style={{ color: "var(--text-bright)" }}>47,000+</strong> real international goals power the anytime-scorer and Golden Boot props — no hand-picked names.
           </Prov>
           <Prov label="Last refreshed">
-            <strong style={{ color: "var(--text-bright)" }}>{refreshed || "today"}</strong>{meta?.generated ? ` · ${new Date(meta.generated).toUTCString().replace("GMT", "UTC")}` : ""}. Re-pulled before every slate so the lines you see are current.
+            <strong style={{ color: "var(--text-bright)" }}>{refreshed || "today"}</strong>{meta?.generated ? ` · ${new Date(meta.generated).toUTCString().replace("GMT", "UTC")}` : ""}.{over ? "" : " Re-pulled before every slate so the lines you see are current."}
           </Prov>
         </div>
         <p style={{ fontSize: 11, color: "var(--text-muted)", margin: "14px 0 0", lineHeight: 1.5 }}>

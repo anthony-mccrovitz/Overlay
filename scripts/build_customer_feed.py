@@ -431,6 +431,27 @@ _SETTLED = ("win", "loss", "push", "void")
 _NO_ACTION = ("push", "void")
 
 
+def average_odds(settled: list[dict]) -> str | None:
+    """Average price, via implied probability. American odds jump from -100 to
+    +100, so averaging them directly gave the site a meaningless "-30"."""
+    from src.analytics.market_stats import _amer_from_imp, _imp
+
+    probs = [_imp(p["odds"]) for p in settled if p.get("odds")]
+    return _amer_from_imp(sum(probs) / len(probs)) if probs else None
+
+
+def excluded_summary(picks: list[dict]) -> dict:
+    """Card picks left out of the public record, so the site can say so."""
+    out = [p for p in picks
+           if p.get("tainted") and p.get("card_pick") and p.get("result") in _SETTLED]
+    return {
+        "picks": len(out),
+        "wins": sum(1 for p in out if p["result"] == "win"),
+        "losses": sum(1 for p in out if p["result"] == "loss"),
+        "units": round(sum(p.get("profit") or 0.0 for p in out), 2),
+    }
+
+
 def build_feed(target_date: str | None = None) -> dict:
     raw = json.loads(PICKS_PATH.read_text())
     picks = raw["picks"] if isinstance(raw, dict) else raw
@@ -443,6 +464,7 @@ def build_feed(target_date: str | None = None) -> dict:
     # and it matters more here than anywhere else: the per-lane performance
     # section deliberately buckets ALL picks rather than just card picks, so a
     # broken model's record was being shown as that lane's record.
+    excluded = excluded_summary(picks)
     picks = [p for p in picks if not p.get("tainted")]
 
     today = target_date or date.today().isoformat()
@@ -469,8 +491,6 @@ def build_feed(target_date: str | None = None) -> dict:
         p for p in picks
         if p.get("card_pick") and p.get("result") in _SETTLED
     ]
-    odds_vals = [p.get("odds") for p in settled_card if p.get("odds") is not None]
-    avg_odds = int(sum(odds_vals) / len(odds_vals)) if odds_vals else None
 
     record = {
         "wins": summary.get("wins", 0),
@@ -481,8 +501,9 @@ def build_feed(target_date: str | None = None) -> dict:
         "win_rate_pct": round(summary.get("win_rate", 0.0) * 100, 1),
         "streak": summary.get("streak", 0),
         "settled": summary.get("settled", 0),
-        "avg_odds": format_odds(avg_odds) if avg_odds is not None else None,
+        "avg_odds": average_odds(settled_card),
         "total_card": len(settled_card),
+        "excluded": excluded,
     }
 
     # Featured pick: first pick from the highest-priority sport present today
